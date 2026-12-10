@@ -24,6 +24,12 @@ class LibraryViewModel : ViewModel() {
         }
     }
 
+    fun updateOnlyAvailable(enabled: Boolean) {
+        _uiState.update { current ->
+            current.copy(onlyAvailable = enabled)
+        }
+    }
+
     fun toggleFavorite(bookId: String) {
         _uiState.update { state ->
 
