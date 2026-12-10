@@ -16,7 +16,9 @@ fun BookListScreen(
     favoriteIds: Set<String>,
     onQueryChange: (String) -> Unit,
     onBookClick: (String) -> Unit,
-    onToggleFavorite: (String) -> Unit
+    onToggleFavorite: (String) -> Unit,
+    onlyAvailable: Boolean,
+    onOnlyAvailableChange: (Boolean) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -36,6 +38,14 @@ fun BookListScreen(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
+
+        Row {
+            Checkbox(
+                checked = onlyAvailable,
+                onCheckedChange = onOnlyAvailableChange
+            )
+            Text("Hanya tersedia", modifier = Modifier.padding(top = 12.dp))
+        }
 
         Text("${books.size} buku ditemukan")
 
