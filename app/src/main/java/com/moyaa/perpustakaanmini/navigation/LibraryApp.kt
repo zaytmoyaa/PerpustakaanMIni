@@ -146,6 +146,11 @@ fun LibraryApp(
 
                     onToggleFavorite = { bookId ->
                         libraryViewModel.toggleFavorite(bookId)
+                    },
+
+                    onlyAvailable = state.onlyAvailable,
+                    onOnlyAvailableChange = { enabled ->
+                        libraryViewModel.updateOnlyAvailable(enabled)
                     }
                 )
             }
