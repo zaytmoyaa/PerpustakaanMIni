@@ -1,7 +1,13 @@
 package com.moyaa.perpustakaanmini.ui.theme
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -11,37 +17,29 @@ fun HomeScreen(
     totalBooks: Int,
     totalFavorites: Int,
     onOpenCatalog: () -> Unit,
-    onOpenFavorites: () -> Unit
+    onAddBook: () -> Unit,
+    onSeedDemo: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "Perpustakaan Mini",
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        Text(text = "Total koleksi: $totalBooks buku")
-
-        Text(text = "Buku favorit: $totalFavorites")
-
-        val menus = listOf(
-            "Buka Katalog" to onOpenCatalog,
-            "Lihat Favorit" to onOpenFavorites
-        )
-
-        menus.forEach { (label, action) ->
-            Button(
-                onClick = action,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(label)
+        Text("Perpustakaan Mini", style = MaterialTheme.typography.headlineMedium)
+        Text("Total koleksi: $totalBooks buku")
+        Text("Favorit: $totalFavorites buku")
+        Button(onClick = onOpenCatalog, modifier = Modifier.fillMaxWidth()) {
+            Text("Lihat Katalog")
+        }
+        Button(onClick = onAddBook, modifier = Modifier.fillMaxWidth()) {
+            Text("Tambah Buku")
+        }
+        if (totalBooks == 0) {
+            Button(onClick = onSeedDemo, modifier = Modifier.fillMaxWidth()) {
+                Text("Muat 6 Buku Contoh")
             }
         }
-
-        Text("Data belum tersimpan secara permanen.")
+        Text("Data sekarang disimpan di Room dan tetap ada setelah aplikasi ditutup.")
     }
 }
