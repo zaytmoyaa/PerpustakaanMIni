@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 class LibraryViewModel(private val repository: BookRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(LibraryUiState())
@@ -48,5 +49,39 @@ class LibraryViewModel(private val repository: BookRepository) : ViewModel() {
 
     fun loadDemoBooks() {
         viewModelScope.launch { repository.seedDemoBooks() }
+    }
+
+    fun saveBookWithResult(
+        book: Book,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                repository.save(book)
+                onSuccess()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onFailure(e.message ?: "Gagal menyimpan buku")
+            }
+        }
+    }
+
+    fun deleteBookWithResult(
+        bookId: String,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                repository.delete(bookId)
+                onSuccess()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onFailure(e.message ?: "Gagal menghapus buku")
+            }
+        }
     }
 }
