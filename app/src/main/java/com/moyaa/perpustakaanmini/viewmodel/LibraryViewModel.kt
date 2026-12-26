@@ -1,45 +1,52 @@
 package com.moyaa.perpustakaanmini.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.moyaa.perpustakaanmini.data.BookRepository
+import com.moyaa.perpustakaanmini.data.local.toBook
+import com.moyaa.perpustakaanmini.model.Book
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class LibraryViewModel : ViewModel() {
+class LibraryViewModel(private val repository: BookRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(LibraryUiState())
+    val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
-    private val repository = BookRepository()
-
-    private val _uiState = MutableStateFlow(
-        LibraryUiState(books = repository.getAllBooks())
-    )
-
-    val uiState: StateFlow<LibraryUiState> =
-        _uiState.asStateFlow()
+    init {
+        viewModelScope.launch {
+            repository.books.collect { entities ->
+                _uiState.update { previous ->
+                    previous.copy(
+                        books = entities.map { it.toBook() },
+                        favoriteIds = entities.filter { it.isFavorite }
+                            .map { it.id }.toSet(),
+                        isLoading = false
+                    )
+                }
+            }
+        }
+    }
 
     fun updateSearchQuery(query: String) {
-        _uiState.update { state ->
-            state.copy(searchQuery = query)
-        }
+        _uiState.update { it.copy(searchQuery = query) }
     }
 
-    fun updateOnlyAvailable(enabled: Boolean) {
-        _uiState.update { current ->
-            current.copy(onlyAvailable = enabled)
-        }
+    fun saveBook(book: Book) {
+        viewModelScope.launch { repository.save(book) }
     }
 
-    fun toggleFavorite(bookId: String) {
-        _uiState.update { state ->
+    fun deleteBook(id: String) {
+        viewModelScope.launch { repository.delete(id) }
+    }
 
-            val favorites = state.favoriteIds.toMutableSet()
+    fun toggleFavorite(id: String) {
+        viewModelScope.launch { repository.toggleFavorite(id) }
+    }
 
-            if (!favorites.add(bookId)) {
-                favorites.remove(bookId)
-            }
-
-            state.copy(favoriteIds = favorites.toSet())
-        }
+    fun loadDemoBooks() {
+        viewModelScope.launch { repository.seedDemoBooks() }
     }
 }
